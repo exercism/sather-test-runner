@@ -48,13 +48,13 @@ The Dockerfile:
 ## Testing your solutions locally
 
 You do not need to build the Sather compiler yourself.
-If you have Docker, this repository is a working local test environment:
+Students run `exercism test` in an exercise's directory, which runs:
 
-1. Clone this repository and open a terminal in its root
-2. Run `./bin/run-in-docker.sh <exercise-slug> <solution-dir> <output-dir>`
+```shell
+podman run --rm --network none -v .:/solution:ro,Z --entrypoint /opt/test-runner/bin/run-local docker.io/exercism/sather-test-runner
+```
 
-The first run builds the image (a few minutes); later runs are fast.
-Results are written to `<output-dir>/results.json`, and the readable test report is printed while the tests run.
+`bin/run-local` compiles the exercise in a temporary directory, with `-chk` as the website does, and prints the readable test report rather than `results.json`.
 
 ## Run the test runner
 
