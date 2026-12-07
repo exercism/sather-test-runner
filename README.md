@@ -51,10 +51,10 @@ You do not need to build the Sather compiler yourself.
 Students run `exercism test` in an exercise's directory, which runs:
 
 ```shell
-podman run --rm --network none -v .:/solution:ro,Z --entrypoint /opt/test-runner/bin/run-local.sh docker.io/exercism/sather-test-runner
+podman run --rm --network none -v .:/solution:ro,Z --entrypoint /opt/test-runner/bin/run-local docker.io/exercism/sather-test-runner
 ```
 
-`bin/run-local.sh` compiles the exercise in a temporary directory, with `-chk` as the website does, and prints the readable test report rather than `results.json`.
+`bin/run-local` compiles the exercise in a temporary directory, with `-chk` as the website does, and prints the readable test report rather than `results.json`.
 
 ## Run the test runner
 

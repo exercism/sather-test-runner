@@ -6,27 +6,26 @@
 
 # Usage, from an exercise directory:
 # podman run --rm --network none -v .:/solution:ro,Z \
-#     --entrypoint /opt/test-runner/bin/run-local.sh \
+#     --entrypoint /opt/test-runner/bin/run-local \
 #     docker.io/exercism/sather-test-runner
 
 set -uo pipefail
 
 cd /solution 2>/dev/null || { echo "The exercise directory was not mounted at /solution." >&2; exit 1; }
 
-tests_file=""
-for file in *_test.sa; do
-    [[ -f "${file}" && "${file}" != exercism_test.sa ]] && tests_file="${file}"
-done
-if [[ -z "${tests_file}" ]]; then
-    echo "No tests found. Run this from an exercise directory." >&2
+shopt -s extglob nullglob
+tests_files=( !(exercism)_test.sa )
+if (( ${#tests_files[@]} != 1 )); then
+    echo "Expected one test file here. Run this from an exercise directory." >&2
     exit 1
 fi
+tests_file=${tests_files[0]}
 
 # two_fer_test.sa tests class TWO_FER_TEST.
 main_class=$(basename "${tests_file}" .sa | tr '[:lower:]' '[:upper:]')
 
-build_dir=$(mktemp -d)
-cp ./*.sa "${build_dir}"
+build_dir=$(mktemp -d) || exit 1
+cp ./*.sa "${build_dir}" || exit 1
 cd "${build_dir}" || exit 1
 [[ -f exercism_test.sa ]] || cp /opt/test-runner/harness/exercism_test.sa .
 
