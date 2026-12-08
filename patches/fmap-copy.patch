@@ -1,0 +1,56 @@
+Let FMAP and FMULTIMAP copy an empty table
+
+FMAP is meant to be used while void: create answers void, insert into a
+void table makes one, and size, get, has_ind, pair! and the rest all
+say "Self may be void". copy does not cope:
+
+    copy: SAME is
+       res ::= #SAME(size);
+       loop res := res.insert_pair(pair!) end;
+       res.hsize := hsize;
+       return res;
+    end;
+
+On a void table, size is 0 and create(n) requires n>=1, so with -chk
+copy stops on that precondition; without it, 'res.hsize := hsize' reads
+a field of void self and the program dies with signal 11. A table
+emptied by delete is not void but also has size 0, so its copy fails
+the same precondition. ARRAY, FLIST, FSTR, FSET and FQSET all copy a
+void value without complaint; FMAP was the odd one out.
+
+FMAP's copy now answers void for a void table and asks create for at
+least one slot.
+
+FMULTIMAP includes FMAP and repeats the same copy. Its class comment
+says it is not meant to be used void, and its create always answers a
+table, so it is left without a void check. But a new multimap, or one
+emptied by delete, has size 0 and so failed the same precondition in
+old_create; it now asks for at least one slot too.
+
+--- a/Library/Containers/fmap.sa
++++ b/Library/Containers/fmap.sa
+@@ -66,7 +66,10 @@
+    end;
+     
+    copy: SAME is
+-      res ::= #SAME(size);
++      -- A copy of self. Self may be void, and then so is the copy.
++      if void(self) then return void end;
++      -- create(n) requires n>=1, and a table emptied by delete has size 0.
++      res ::= #SAME(size.max(1));
+       loop res := res.insert_pair(pair!) end;
+       res.hsize := hsize;
+       return res;
+--- a/Library/Containers/fmultimap.sa
++++ b/Library/Containers/fmultimap.sa
+@@ -64,7 +64,9 @@
+    end;
+    
+    copy: SAME is
+-      res ::= old_create(size);
++      -- old_create(n) requires n>=1, and a new or emptied multimap has
++      -- size 0.
++      res ::= old_create(size.max(1));
+       res.total_n_targets := 0;
+       loop res := res.insert_pair(pair!) end;
+       res.hsize := hsize;
