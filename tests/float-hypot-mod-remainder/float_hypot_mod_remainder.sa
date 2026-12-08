@@ -1,0 +1,18 @@
+class FLOAT_HYPOT_MOD_REMAINDER is
+
+   -- The FLTD routines and FLT remainder compiled to a C call missing
+   -- its second argument until the patched Library/Base/*.config.
+   -- FLT hypot and mod already worked; they are here for comparison.
+
+   flt_hypot : FLT is return 3.0.hypot(4.0) end;
+   fltd_hypot : FLTD is return 3.0d.hypot(4.0d) end;
+
+   -- mod keeps the sign of self; remainder picks the nearer multiple,
+   -- so these two differ.
+   flt_mod : FLT is return 350.0.mod(360.0) end;
+   fltd_mod : FLTD is return 350.0d.mod(360.0d) end;
+
+   flt_remainder : FLT is return 350.0.remainder(360.0) end;
+   fltd_remainder : FLTD is return 350.0d.remainder(360.0d) end;
+
+end; -- class FLOAT_HYPOT_MOD_REMAINDER

@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "status": "pass",
+  "tests": [
+    {
+      "name": "FLT hypot",
+      "status": "pass",
+      "test_code": "test(\"FLT hypot\", FLOAT_HYPOT_MOD_REMAINDER::flt_hypot, 5.0);"
+    },
+    {
+      "name": "FLTD hypot",
+      "status": "pass",
+      "test_code": "test(\"FLTD hypot\", FLOAT_HYPOT_MOD_REMAINDER::fltd_hypot, 5.0d);"
+    },
+    {
+      "name": "FLT mod",
+      "status": "pass",
+      "test_code": "test(\"FLT mod\", FLOAT_HYPOT_MOD_REMAINDER::flt_mod, 350.0);"
+    },
+    {
+      "name": "FLTD mod",
+      "status": "pass",
+      "test_code": "test(\"FLTD mod\", FLOAT_HYPOT_MOD_REMAINDER::fltd_mod, 350.0d);"
+    },
+    {
+      "name": "FLT remainder",
+      "status": "pass",
+      "test_code": "test(\"FLT remainder\", FLOAT_HYPOT_MOD_REMAINDER::flt_remainder, -10.0);"
+    },
+    {
+      "name": "FLTD remainder",
+      "status": "pass",
+      "test_code": "test(\"FLTD remainder\", FLOAT_HYPOT_MOD_REMAINDER::fltd_remainder, -10.0d);"
+    }
+  ]
+}

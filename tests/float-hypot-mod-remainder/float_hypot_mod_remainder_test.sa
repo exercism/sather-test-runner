@@ -1,0 +1,16 @@
+class FLOAT_HYPOT_MOD_REMAINDER_TEST is
+   include EXERCISM_TEST;
+
+   main is
+      class_name("FLOAT_HYPOT_MOD_REMAINDER");
+
+      test("FLT hypot", FLOAT_HYPOT_MOD_REMAINDER::flt_hypot, 5.0);
+      test("FLTD hypot", FLOAT_HYPOT_MOD_REMAINDER::fltd_hypot, 5.0d);
+      test("FLT mod", FLOAT_HYPOT_MOD_REMAINDER::flt_mod, 350.0);
+      test("FLTD mod", FLOAT_HYPOT_MOD_REMAINDER::fltd_mod, 350.0d);
+      test("FLT remainder", FLOAT_HYPOT_MOD_REMAINDER::flt_remainder, -10.0);
+      test("FLTD remainder", FLOAT_HYPOT_MOD_REMAINDER::fltd_remainder, -10.0d);
+
+      finish;
+   end;
+end; -- class FLOAT_HYPOT_MOD_REMAINDER_TEST

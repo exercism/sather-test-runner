@@ -4,10 +4,12 @@
 # The sources are the pristine sather-1.2.2 tarball from ftp.gnu.org plus
 # the small patches in patches/: two let it build and run correctly on a
 # modern 64-bit host, one stops the runtime replacing the C library's
-# isnormal and iszero, and one fixes a parser bug that rejected
-# 'return bind(...)'. See patches/*.patch for the reasoning. The Boehm
-# collector comes from the Linux distribution: the gc4.14 tarball GNU shipped
-# alongside Sather predates x86-64 entirely.
+# isnormal and iszero, one fixes a parser bug that rejected
+# 'return bind(...)', and one passes hypot, mod and remainder their
+# second argument.
+# See patches/*.patch for the reasoning.
+# The Boehm collector comes from the Linux distribution: the gc4.14
+# tarball GNU shipped alongside Sather predates x86-64 entirely.
 #
 # We stay on 24.04: its gcc 13 accepts the implicit declarations in the
 # 2005 bootstrap C as warnings, where gcc 14 and later make them hard
