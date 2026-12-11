@@ -1,0 +1,88 @@
+Pass both arguments to hypot, mod and remainder
+
+The .config files in Library/Base give the C each built-in routine
+compiles to, with $0 for self and $1 for the first argument. Several
+FLTD entries for routines that take an argument leave $1 out:
+
+    FLTD_REMAINDER:  exec "$$=remainder($0);" "$$";
+    FLTD_FMOD:       exec "$$=fmod($0);" "$$";
+    FLTD_HYPOT:      exec "$$=hypot($0);" "$$";
+
+so 370.0d.mod(360.0d) compiles to fmod(370.0), and the C compiler
+stops with "too few arguments to function". Any program that calls
+FLTD::remainder, FLTD::mod or FLTD::hypot fails to build.
+
+FLT goes through small wrappers that floatmath.h declares from a
+macro named for the C function's signature. R_REMAINDER declares its
+wrapper with _FM_F_F, which takes one FLT, and then calls it with
+two, so FLT::remainder fails the same way. FLT::mod and FLT::hypot
+already use _FM_F_FF and work.
+
+Pass $1 in the three FLTD entries, and declare FLT's remainder
+wrapper with _FM_F_FF.
+
+The same mistake affects other routines this patch leaves alone,
+because nothing the track teaches uses them: FLTD's copysign,
+scale_by, bessel_jn and bessel_yn, and FLT's copysign.
+
+FLT's is_normal, is_zero, is_subnormal, signbit_set and
+unbiased_exponent go through wrappers declared with _FM_B_F and
+_FM_I_F. Without a single-precision maths library, which is the case
+with glibc, floatmath.h defines those two macros as
+
+    static BOOL ir_##name(FLT f) { return ir_##name(f); }
+
+so each wrapper calls itself until the stack runs out, and the program
+dies with signal 11. Make them call the C name, as the other wrappers
+in that branch do. isnormal, iszero and signbit are type-generic
+macros, so a FLT is classified as a float: 1.0e-40 is not a normal
+FLT, though it is a normal FLTD. ilogb is exact for every
+FLT. issubnormal is runtime.h's stand-in, so FLT::is_subnormal is now
+always false, like FLTD::is_subnormal, instead of crashing.
+
+--- a/Library/Base/flt.config
++++ b/Library/Base/flt.config
+@@ -54,7 +54,7 @@
+ R_COPYSIGN:	PP,VSTD,declare "_FM_F_F(copysign)",exec "$$=r_copysign($0,$1);" "$$";
+ R_NEXTUP:	PP,VSTD,declare "_FM_F_FF(nextafter)",exec "$$=r_nextafter($0,1.0);" "$$";
+ R_NEXTDOWN:	PP,VSTD,declare "_FM_F_FF(nextafter)",exec "$$=r_nextafter($0,-1.0);" "$$";
+-R_REMAINDER:	PP,VSTD,declare "_FM_F_F(remainder)",exec "$$=r_remainder($0,$1);" "$$";
++R_REMAINDER:	PP,VSTD,declare "_FM_F_FF(remainder)",exec "$$=r_remainder($0,$1);" "$$";
+ R_FMOD:		PP,VSTD,declare "_FM_F_FF(fmod)",exec "$$=r_fmod($0,$1);" "$$";
+ R_SCALBN:	PP,VSTD,declare "_FM_F_FI(scalbn)",exec "$$=r_scalbn($0,$1);" "$$";
+ R_J0:		PP,VSTD,declare "_FM_F_F(j0)",exec "$$=r_j0($0);" "$$";
+--- a/Library/Base/fltd.config
++++ b/Library/Base/fltd.config
+@@ -62,8 +62,8 @@
+ FLTD_COPYSIGN:		PP,VSTD,IM,exec "$$=copysign($0);" "$$";
+ FLTD_NEXTUP:		PP,VSTD,IM,exec "$$=nextafter($0,1.0d);" "$$";
+ FLTD_NEXTDOWN:		PP,VSTD,IM,exec "$$=nextafter($0,-1.0d);" "$$";
+-FLTD_REMAINDER:		PP,VSTD,IM,exec "$$=remainder($0);" "$$";
+-FLTD_FMOD:		PP,VSTD,IM,exec "$$=fmod($0);" "$$";
++FLTD_REMAINDER:		PP,VSTD,IM,exec "$$=remainder($0,$1);" "$$";
++FLTD_FMOD:		PP,VSTD,IM,exec "$$=fmod($0,$1);" "$$";
+ FLTD_SCALBN:		PP,VSTD,IM,exec "$$=scalbn($0);" "$$";
+ FLTD_J0:		PP,VSTD,IM,exec "$$=j0($0);" "$$";
+ FLTD_J1:		PP,VSTD,IM,exec "$$=j1($0);" "$$";
+@@ -87,7 +87,7 @@
+ FLTD_ASINH:		PP,VSTD,IM,exec "$$=asinh($0);" "$$";
+ FLTD_ACOSH:		PP,VSTD,IM,exec "$$=acosh($0);" "$$";
+ FLTD_ATANH:		PP,VSTD,IM,exec "$$=atanh($0);" "$$";
+-FLTD_HYPOT:		PP,VSTD,IM,exec "$$=hypot($0);" "$$";
++FLTD_HYPOT:		PP,VSTD,IM,exec "$$=hypot($0,$1);" "$$";
+ FLTD_SIN:		PP,VSTD,IM,exec "$$=sin($0);" "$$";
+ FLTD_COS:		PP,VSTD,IM,exec "$$=cos($0);" "$$";
+ FLTD_SINCOS:		PP,IM,exec "sincos($0,&$1,&$2);";
+--- a/System/Common/floatmath.h
++++ b/System/Common/floatmath.h
+@@ -112,8 +112,8 @@
+ #define _FM_F_FF(name) static FLT r_##name(FLT f,FLT g) { return name(f, g); }
+ #define _FM_F_FI(name) static FLT r_##name(FLT f,INT i) { return name(f, i); }
+ #define _FM_F_IF(name) static FLT r_##name(INT i,FLT f) { return name(i, f); }
+-#define _FM_B_F(name)  static BOOL ir_##name(FLT f) { return ir_##name(f); }
+-#define _FM_I_F(name)  static INT ir_##name(FLT f) { return ir_##name(f); }
++#define _FM_B_F(name)  static BOOL ir_##name(FLT f) { return name(f) != 0; }
++#define _FM_I_F(name)  static INT ir_##name(FLT f) { return name(f); }
+ #define _FM_V_FP(name) static void r_##name(FLT f, FLT g[]) \
+ 			{ double a, b; sincos(f, &a, &b); g[0]=a; g[1]=b; }
+ 

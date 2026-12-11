@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "status": "pass",
+  "tests": [
+    {
+      "name": "FLT hypot",
+      "status": "pass",
+      "test_code": "test(\"FLT hypot\", FLOAT_HYPOT_MOD_REMAINDER::flt_hypot, 5.0);"
+    },
+    {
+      "name": "FLTD hypot",
+      "status": "pass",
+      "test_code": "test(\"FLTD hypot\", FLOAT_HYPOT_MOD_REMAINDER::fltd_hypot, 5.0d);"
+    },
+    {
+      "name": "FLT mod",
+      "status": "pass",
+      "test_code": "test(\"FLT mod\", FLOAT_HYPOT_MOD_REMAINDER::flt_mod, 350.0);"
+    },
+    {
+      "name": "FLTD mod",
+      "status": "pass",
+      "test_code": "test(\"FLTD mod\", FLOAT_HYPOT_MOD_REMAINDER::fltd_mod, 350.0d);"
+    },
+    {
+      "name": "FLT remainder",
+      "status": "pass",
+      "test_code": "test(\"FLT remainder\", FLOAT_HYPOT_MOD_REMAINDER::flt_remainder, -10.0);"
+    },
+    {
+      "name": "FLTD remainder",
+      "status": "pass",
+      "test_code": "test(\"FLTD remainder\", FLOAT_HYPOT_MOD_REMAINDER::fltd_remainder, -10.0d);"
+    },
+    {
+      "name": "FLT is_normal",
+      "status": "pass",
+      "test_code": "test(\"FLT is_normal\", FLOAT_HYPOT_MOD_REMAINDER::flt_is_normal, \"true false false false false\");"
+    },
+    {
+      "name": "FLTD is_normal",
+      "status": "pass",
+      "test_code": "test(\"FLTD is_normal\", FLOAT_HYPOT_MOD_REMAINDER::fltd_is_normal, \"true false false false false\");"
+    },
+    {
+      "name": "FLT is_zero",
+      "status": "pass",
+      "test_code": "test(\"FLT is_zero\", FLOAT_HYPOT_MOD_REMAINDER::flt_is_zero, \"true true false\");"
+    },
+    {
+      "name": "FLTD is_zero",
+      "status": "pass",
+      "test_code": "test(\"FLTD is_zero\", FLOAT_HYPOT_MOD_REMAINDER::fltd_is_zero, \"true true false\");"
+    },
+    {
+      "name": "FLT signbit_set",
+      "status": "pass",
+      "test_code": "test(\"FLT signbit_set\", FLOAT_HYPOT_MOD_REMAINDER::flt_signbit_set, true);"
+    },
+    {
+      "name": "FLT unbiased_exponent",
+      "status": "pass",
+      "test_code": "test(\"FLT unbiased_exponent\", FLOAT_HYPOT_MOD_REMAINDER::flt_unbiased_exponent, 3);"
+    }
+  ]
+}

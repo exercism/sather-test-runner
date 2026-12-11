@@ -4,10 +4,13 @@
 # The sources are the pristine sather-1.2.2 tarball from ftp.gnu.org plus
 # the small patches in patches/: two let it build and run correctly on a
 # modern 64-bit host, one stops the runtime replacing the C library's
-# isnormal and iszero, and one fixes a parser bug that rejected
-# 'return bind(...)'. See patches/*.patch for the reasoning. The Boehm
-# collector comes from the Linux distribution: the gc4.14 tarball GNU shipped
-# alongside Sather predates x86-64 entirely.
+# isnormal and iszero, one fixes a parser bug that rejected
+# 'return bind(...)', and one passes hypot, mod and remainder their
+# second argument and stops FLT's is_normal and is_zero calling
+# themselves.
+# See patches/*.patch for the reasoning.
+# The Boehm collector comes from the Linux distribution: the gc4.14
+# tarball GNU shipped alongside Sather predates x86-64 entirely.
 #
 # We stay on 24.04: its gcc 13 accepts the implicit declarations in the
 # 2005 bootstrap C as warnings, where gcc 14 and later make them hard
@@ -59,9 +62,9 @@ RUN SATHER_HOME=/opt/sather make test && \
     ! grep -qi 'fail' Test/test-all.output
 
 # Prove a checked program builds and runs before shipping the tree,
-# including the 32-bit INT semantics the first patch exists for and the
-# C library's isnormal.
-RUN printf 'class SMOKE is\n main is\n  assert INT::asize = 32;\n  assert INT::maxint = 2147483647;\n  assert (1.0d).is_normal;\n  assert ~(0.0d).is_normal;\n  assert ~FLTD::infinity.is_normal;\n  #OUT + "ok\\n";\n end;\nend;\n' > /tmp/smoke.sa && \
+# including the 32-bit INT semantics the first patch exists for, the
+# C library's isnormal, and FLT's is_normal and is_zero.
+RUN printf 'class SMOKE is\n main is\n  assert INT::asize = 32;\n  assert INT::maxint = 2147483647;\n  assert (1.0d).is_normal;\n  assert ~(0.0d).is_normal;\n  assert ~FLTD::infinity.is_normal;\n  assert (1.0).is_normal;\n  assert ~(0.0).is_normal;\n  assert (0.0).is_zero;\n  #OUT + "ok\\n";\n end;\nend;\n' > /tmp/smoke.sa && \
     SATHER_HOME=/opt/sather ./Bin/sacomp -chk /tmp/smoke.sa -main SMOKE -o /tmp/smoke && \
     /tmp/smoke | grep -qx ok
 
