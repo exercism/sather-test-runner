@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "status": "pass",
+  "tests": [
+    {
+      "name": "copy a void map",
+      "status": "pass",
+      "test_code": "test(\"copy a void map\", FMAP_COPY::never_filled, 0);"
+    },
+    {
+      "name": "copy a map emptied by delete",
+      "status": "pass",
+      "test_code": "test(\"copy a map emptied by delete\", FMAP_COPY::emptied, 0);"
+    },
+    {
+      "name": "copy leaves the original unchanged",
+      "status": "pass",
+      "test_code": "test(\"copy leaves the original unchanged\", FMAP_COPY::original_after_copy, 12);"
+    },
+    {
+      "name": "copy a new multimap",
+      "status": "pass",
+      "test_code": "test(\"copy a new multimap\", FMAP_COPY::new_multimap, 0);"
+    },
+    {
+      "name": "copy a multimap",
+      "status": "pass",
+      "test_code": "test(\"copy a multimap\", FMAP_COPY::multimap_copy, 2);"
+    }
+  ]
+}

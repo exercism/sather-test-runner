@@ -1,0 +1,36 @@
+class FMAP_COPY is
+
+   -- A map nothing has been inserted into is void; its copy is too.
+   never_filled : INT is
+      m : FMAP{STR,INT};
+      return m.copy.size;
+   end;
+
+   -- Emptied by delete: not void, but size 0.
+   emptied : INT is
+      m : FMAP{STR,INT};
+      m := m.insert("hammer", 12);
+      m := m.delete("hammer");
+      return m.copy.size;
+   end;
+
+   -- The copy is independent of the original.
+   original_after_copy : INT is
+      m : FMAP{STR,INT};
+      m := m.insert("hammer", 12);
+      n ::= m.copy.insert("saw", 3);
+      return m.size * 10 + n.size;
+   end;
+
+   new_multimap : INT is
+      return #FMULTIMAP{STR,INT}.copy.size;
+   end;
+
+   multimap_copy : INT is
+      m ::= #FMULTIMAP{STR,INT};
+      m := m.insert("saw", 3);
+      m := m.insert("saw", 4);
+      return m.copy.n_targets("saw");
+   end;
+
+end; -- class FMAP_COPY

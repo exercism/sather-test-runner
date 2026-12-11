@@ -1,0 +1,15 @@
+class FMAP_COPY_TEST is
+   include EXERCISM_TEST;
+
+   main is
+      class_name("FMAP_COPY");
+
+      test("copy a void map", FMAP_COPY::never_filled, 0);
+      test("copy a map emptied by delete", FMAP_COPY::emptied, 0);
+      test("copy leaves the original unchanged", FMAP_COPY::original_after_copy, 12);
+      test("copy a new multimap", FMAP_COPY::new_multimap, 0);
+      test("copy a multimap", FMAP_COPY::multimap_copy, 2);
+
+      finish;
+   end;
+end; -- class FMAP_COPY_TEST
