@@ -10,6 +10,12 @@ class FLOAT_HYPOT_MOD_REMAINDER_TEST is
       test("FLTD mod", FLOAT_HYPOT_MOD_REMAINDER::fltd_mod, 350.0d);
       test("FLT remainder", FLOAT_HYPOT_MOD_REMAINDER::flt_remainder, -10.0);
       test("FLTD remainder", FLOAT_HYPOT_MOD_REMAINDER::fltd_remainder, -10.0d);
+      test("FLT is_normal", FLOAT_HYPOT_MOD_REMAINDER::flt_is_normal, "true false false false false");
+      test("FLTD is_normal", FLOAT_HYPOT_MOD_REMAINDER::fltd_is_normal, "true false false false false");
+      test("FLT is_zero", FLOAT_HYPOT_MOD_REMAINDER::flt_is_zero, "true true false");
+      test("FLTD is_zero", FLOAT_HYPOT_MOD_REMAINDER::fltd_is_zero, "true true false");
+      test("FLT signbit_set", FLOAT_HYPOT_MOD_REMAINDER::flt_signbit_set, true);
+      test("FLT unbiased_exponent", FLOAT_HYPOT_MOD_REMAINDER::flt_unbiased_exponent, 3);
 
       finish;
    end;

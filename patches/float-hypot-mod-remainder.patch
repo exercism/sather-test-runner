@@ -25,6 +25,21 @@ The same mistake affects other routines this patch leaves alone,
 because nothing the track teaches uses them: FLTD's copysign,
 scale_by, bessel_jn and bessel_yn, and FLT's copysign.
 
+FLT's is_normal, is_zero, is_subnormal, signbit_set and
+unbiased_exponent go through wrappers declared with _FM_B_F and
+_FM_I_F. Without a single-precision maths library, which is the case
+with glibc, floatmath.h defines those two macros as
+
+    static BOOL ir_##name(FLT f) { return ir_##name(f); }
+
+so each wrapper calls itself until the stack runs out, and the program
+dies with signal 11. Make them call the C name, as the other wrappers
+in that branch do. isnormal, iszero and signbit are type-generic
+macros, so a FLT is classified as a float: 1.0e-40 is not a normal
+FLT, though it is a normal FLTD. ilogb is exact for every
+FLT. issubnormal is runtime.h's stand-in, so FLT::is_subnormal is now
+always false, like FLTD::is_subnormal, instead of crashing.
+
 --- a/Library/Base/flt.config
 +++ b/Library/Base/flt.config
 @@ -54,7 +54,7 @@
@@ -58,3 +73,16 @@ scale_by, bessel_jn and bessel_yn, and FLT's copysign.
  FLTD_SIN:		PP,VSTD,IM,exec "$$=sin($0);" "$$";
  FLTD_COS:		PP,VSTD,IM,exec "$$=cos($0);" "$$";
  FLTD_SINCOS:		PP,IM,exec "sincos($0,&$1,&$2);";
+--- a/System/Common/floatmath.h
++++ b/System/Common/floatmath.h
+@@ -112,8 +112,8 @@
+ #define _FM_F_FF(name) static FLT r_##name(FLT f,FLT g) { return name(f, g); }
+ #define _FM_F_FI(name) static FLT r_##name(FLT f,INT i) { return name(f, i); }
+ #define _FM_F_IF(name) static FLT r_##name(INT i,FLT f) { return name(i, f); }
+-#define _FM_B_F(name)  static BOOL ir_##name(FLT f) { return ir_##name(f); }
+-#define _FM_I_F(name)  static INT ir_##name(FLT f) { return ir_##name(f); }
++#define _FM_B_F(name)  static BOOL ir_##name(FLT f) { return name(f) != 0; }
++#define _FM_I_F(name)  static INT ir_##name(FLT f) { return name(f); }
+ #define _FM_V_FP(name) static void r_##name(FLT f, FLT g[]) \
+ 			{ double a, b; sincos(f, &a, &b); g[0]=a; g[1]=b; }
+ 

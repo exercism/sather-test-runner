@@ -15,4 +15,36 @@ class FLOAT_HYPOT_MOD_REMAINDER is
    flt_remainder : FLT is return 350.0.remainder(360.0) end;
    fltd_remainder : FLTD is return 350.0d.remainder(360.0d) end;
 
+   -- The FLT routines below called themselves until the stack ran out,
+   -- until the patched System/Common/floatmath.h. The FLTD ones
+   -- already worked; they are here for comparison.
+
+   -- is_normal of 1, 0, infinity, NaN and a subnormal. (min_subnormal
+   -- is the smallest normal value on Linux, so it is not used.)
+   flt_is_normal : STR is
+      inf ::= FLT::infinity;
+      return 1.0.is_normal.str + " " + 0.0.is_normal + " "
+         + inf.is_normal + " " + (inf - inf).is_normal + " "
+         + 1.0e-40.is_normal;
+   end;
+
+   fltd_is_normal : STR is
+      inf ::= FLTD::infinity;
+      return 1.0d.is_normal.str + " " + 0.0d.is_normal + " "
+         + inf.is_normal + " " + (inf - inf).is_normal + " "
+         + 1.0e-310d.is_normal;
+   end;
+
+   -- is_zero of 0, -0 and 1.
+   flt_is_zero : STR is
+      return 0.0.is_zero.str + " " + (-0.0).is_zero + " " + 1.0.is_zero;
+   end;
+
+   fltd_is_zero : STR is
+      return 0.0d.is_zero.str + " " + (-0.0d).is_zero + " " + 1.0d.is_zero;
+   end;
+
+   flt_signbit_set : BOOL is return (-1.0).signbit_set end;
+   flt_unbiased_exponent : INT is return 8.0.unbiased_exponent end;
+
 end; -- class FLOAT_HYPOT_MOD_REMAINDER
